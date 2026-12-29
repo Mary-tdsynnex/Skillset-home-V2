@@ -12,6 +12,9 @@ declare interface ISkillsetAiHubWebPartStrings {
   LangUrlLabel: string;
   LangUrlHint: string;
   NewTabLabel: string;
+  VideoLabel: string;
+  VideoHint: string;
+  VideoError: string;
   VideoImageLabel: string;
   VideoImageHint: string;
   DefaultLangLabel: string;

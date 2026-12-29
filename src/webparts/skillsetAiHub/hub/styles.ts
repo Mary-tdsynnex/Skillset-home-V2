@@ -66,6 +66,7 @@ nav a.on{background:linear-gradient(#006058,var(--teal-d));color:#fff;font-weigh
 .vid{padding:12px 18px 20px}.vid h2{font-size:26px;margin-inline-start:4px}.vid p{font-size:18px;line-height:1.28;margin:5px 4px 12px;max-width:17em}
 .ph{position:relative;display:block;border-radius:12px;overflow:hidden;aspect-ratio:438/147;background:#23333a}
 .ph img{width:100%;height:100%;display:block}
+.player{aspect-ratio:16/9;background:#000}.player video,.player iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
 .play{position:absolute;left:50.9%;top:59.9%;width:12.1%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:#6d4a3c;border:4px solid #fff;display:grid;place-items:center;transition:background .15s}
 .play svg{width:52%;height:52%;fill:#fff;stroke:#fff}
 .ph:hover .play{background:var(--teal)}

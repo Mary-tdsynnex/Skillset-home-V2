@@ -17,9 +17,9 @@ export const LANG_NAME: { [lang: string]: string } = { es: "Español", en: "Engl
 export const LANG_CODE: { [lang: string]: string } = { es: "es", en: "en", pt: "pt-BR" };
 
 export const UI: { [lang: string]: { [key: string]: string } } = {
-  es: { play: "Reproducir video", noLink: "Este enlace estará disponible pronto.", lang: "Idioma", nav: "Principal" },
-  en: { play: "Play video", noLink: "This link will be available soon.", lang: "Language", nav: "Main" },
-  pt: { play: "Reproduzir vídeo", noLink: "Este link estará disponível em breve.", lang: "Idioma", nav: "Principal" }
+  es: { play: "Reproducir video", noLink: "Este enlace estará disponible pronto.", videoError: "No se pudo reproducir el video. Revisa que tengas acceso al archivo.", lang: "Idioma", nav: "Principal" },
+  en: { play: "Play video", noLink: "This link will be available soon.", videoError: "The video could not be played. Check that you have access to the file.", lang: "Language", nav: "Main" },
+  pt: { play: "Reproduzir vídeo", noLink: "Este link estará disponível em breve.", videoError: "Não foi possível reproduzir o vídeo. Verifique se você tem acesso ao arquivo.", lang: "Idioma", nav: "Principal" }
 };
 
 export const CONTENT: { [id: string]: { [lang: string]: IText } } = {

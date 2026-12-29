@@ -4,6 +4,7 @@
    los iniciales). data-edit = elemento que se abre en el panel al hacer clic.
    ========================================================================== */
 import { IHubProps, LANGS, LANG_CODE, UI } from './content';
+import { videoOf } from './video';
 import { HERO, PHOTO, WHEEL } from './assets';
 
 export function esc(s: unknown): string {
@@ -51,6 +52,11 @@ export function buildHub(p: IHubProps, lang: string): string {
     return `<a lang="${LANG_CODE[l]}" data-lang="${l}" data-edit="lang_${l}" class="${on ? "on" : ""}" aria-label="${name}"${on ? ' aria-current="true"' : ""}` +
       (url ? ` href="${esc(url)}" data-interception="off"` : ' role="button" tabindex="0"') + `><span>${name}</span><abbr>${l.toUpperCase()}</abbr></a>`;
   };
+  /* Con un video que se puede insertar, la portada lo reproduce aquí mismo; con otro enlace, lo abre aparte. */
+  const videoUrl: string = linkOf(p, "video", lang);
+  const videoLink: string = ' data-act="video" data-edit="video"' + (videoOf(p, lang) || !videoUrl
+    ? ' role="button" tabindex="0"'
+    : ` href="${esc(videoUrl)}" data-interception="off" target="_blank" rel="noopener noreferrer"`);
   const cover: string = cleanUrl(p.video_img) || "";
 
   return `
@@ -65,7 +71,7 @@ export function buildHub(p: IHubProps, lang: string): string {
   <div class="g3">${card("q1", "blue", "videos", "playc", "solid")}${card("q2", "green", "cal", "cal")}${card("q3", "violet", "users", "users", "link")}</div>
   <div class="mid">
     <section class="card vid"><h2>${t("video", "title")}</h2><p>${t("video", "text")}</p>
-      <a class="ph${cover ? " own" : ""}" aria-label="${u.play}: ${t("video", "title")}"${link("video")}><img alt="" src="${cover ? esc(cover) : PHOTO}"><span class="play">${icon("play")}</span></a></section>
+      <a class="ph${cover ? " own" : ""}" aria-label="${u.play}: ${t("video", "title")}"${videoLink}><img alt="" src="${cover ? esc(cover) : PHOTO}"><span class="play">${icon("play")}</span></a></section>
     <section class="card flu">${heading("s2", "layers")}<div class="lv">${level("l1", "green", "brain")}${level("l2", "amber", "layers")}${level("l3", "blue", "laptop")}${level("l4", "violet", "users")}</div></section>
   </div>
   ${heading("s4", "layers")}

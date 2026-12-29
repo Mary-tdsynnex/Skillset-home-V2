@@ -1,6 +1,7 @@
 /* ==========================================================================
    [4] FUNCIONALIDAD
    - Lectura: cada botón abre su enlace; sin enlace muestra un aviso.
+   - Video: se reproduce dentro de la tarjeta, sin salir de la página.
    - ES / EN / PT: cambia todos los textos sin recargar y recuerda el idioma
      (compartido con la Biblioteca, el Home y el Centro de soporte).
    - Edición: un clic en cualquier elemento lo abre en el panel de la web part.
@@ -10,6 +11,7 @@ import { IHubProps, LANGS, LANG_CODE, UI, findItem } from './content';
 import { HUB_CSS } from './styles';
 import { ICONS } from './assets';
 import { buildHub } from './template';
+import { IVideo, createPlayer, videoOf } from './video';
 
 export interface IHubOptions {
   host: HTMLElement;
@@ -106,9 +108,22 @@ export class HubApp {
     }
     const link: Element | null = el.closest("[data-act]");
     if (!link) return;
+    const video: IVideo | undefined = link.getAttribute("data-act") === "video" ? videoOf(this.props, this.lang) : undefined;
+    if (video) { this.play(link, video); return; }
     const url: string = link.getAttribute("href") || "";
     if (!url) this.toast(UI[this.lang].noLink);
     else if (url === "#inicio") { e.preventDefault(); this.o.host.scrollIntoView({ block: "start" }); }
+  }
+
+  private play(cover: Element, video: IVideo): void {
+    const title: string = String(this.props["video_" + this.lang + "_title"] || "Video");
+    const player: HTMLElement = createPlayer(video, title, () => {
+      if (!player.parentNode) return;
+      player.parentNode.replaceChild(cover, player);
+      this.toast(UI[this.lang].videoError);
+    });
+    if (cover.parentNode) cover.parentNode.replaceChild(player, cover);
+    (player.firstElementChild as HTMLElement).focus({ preventScroll: true });
   }
 
   private toast(message: string): void {

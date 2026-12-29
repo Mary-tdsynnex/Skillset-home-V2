@@ -13,6 +13,7 @@ import { BaseClientSideWebPart } from '@microsoft/sp-webpart-base';
 import * as strings from 'SkillsetAiHubWebPartStrings';
 import { IHubProps, IItem, ITEMS, LANGS, LANG_NAME, defaultProps, findItem } from './hub/content';
 import { cleanUrl } from './hub/template';
+import { readVideo } from './hub/video';
 import { HubApp } from './hub/HubApp';
 
 export default class SkillsetAiHubWebPart extends BaseClientSideWebPart<IHubProps> {
@@ -67,6 +68,13 @@ export default class SkillsetAiHubWebPart extends BaseClientSideWebPart<IHubProp
     return cleanUrl(value) === undefined ? strings.UrlError : '';
   }
 
+  /** El video acepta además el código para insertar; un enlace para compartir (/:v:/s/) no se puede insertar. */
+  private static validateVideo(value: string): string {
+    const v: string = String(value || '').trim();
+    if (!v || readVideo(v)) return '';
+    return cleanUrl(v) && !/\.sharepoint\.com\//i.test(v) ? '' : strings.VideoError;
+  }
+
   private urlField(name: string, label: string, description: string): IPropertyPaneField<unknown> {
     return PropertyPaneTextField(name, {
       label: label,
@@ -101,7 +109,16 @@ export default class SkillsetAiHubWebPart extends BaseClientSideWebPart<IHubProp
       item.fields.forEach((f: string) => {
         fields.push(PropertyPaneTextField(item.id + '_' + lang + '_' + f, { label: labels[f], multiline: f === 'text' }));
       });
-      if (item.link) {
+      if (item.id === 'video') {
+        fields.push(PropertyPaneTextField('video_' + lang + '_url', {
+          label: strings.VideoLabel + ' (' + LANG_NAME[lang] + ')',
+          description: strings.VideoHint,
+          placeholder: 'https://',
+          multiline: true,
+          onGetErrorMessage: SkillsetAiHubWebPart.validateVideo,
+          deferredValidationTime: 400
+        }));
+      } else if (item.link) {
         fields.push(this.urlField(item.id + '_' + lang + '_url', strings.UrlLabel + ' (' + LANG_NAME[lang] + ')', strings.UrlHint));
         fields.push(PropertyPaneCheckbox(item.id + '_tab', { text: strings.NewTabLabel }));
       }

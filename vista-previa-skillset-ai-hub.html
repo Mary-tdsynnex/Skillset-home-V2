@@ -61,7 +61,7 @@ fieldset{border:0;border-top:1px solid #dbe2e3;margin:0;padding:12px 0 8px}legen
   // s:SkillsetAiHubWebPartStrings
   var require_SkillsetAiHubWebPartStrings = __commonJS({
     "s:SkillsetAiHubWebPartStrings"(exports, module) {
-      module.exports = { "PropertyPaneDescription": "Haz clic en cualquier parte del Hub o elige aquí qué editar.", "WhatGroupName": "¿Qué quieres editar?", "GeneralGroupName": "General", "ItemLabel": "Elemento", "EditLangLabel": "Idioma que estás editando", "TitleLabel": "Título", "TextLabel": "Descripción", "ButtonLabel": "Texto del botón", "UrlLabel": "Enlace del botón", "UrlHint": "Vacío: usa el enlace de otro idioma, si existe.", "LangUrlLabel": "Enlace (opcional)", "LangUrlHint": "Vacío: cambia el idioma en esta misma página.", "NewTabLabel": "Abrir en una pestaña nueva", "VideoImageLabel": "Imagen de portada (opcional)", "VideoImageHint": "Dirección de una imagen guardada en SharePoint.", "DefaultLangLabel": "Idioma al abrir la página", "AutoLang": "Según el idioma de SharePoint del usuario", "RememberLabel": "Recordar el idioma de cada usuario", "UrlError": "Enlace no válido. Usa https://, un correo o una ruta que empiece con /." };
+      module.exports = { "PropertyPaneDescription": "Haz clic en cualquier parte del Hub o elige aquí qué editar.", "WhatGroupName": "¿Qué quieres editar?", "GeneralGroupName": "General", "ItemLabel": "Elemento", "EditLangLabel": "Idioma que estás editando", "TitleLabel": "Título", "TextLabel": "Descripción", "ButtonLabel": "Texto del botón", "UrlLabel": "Enlace del botón", "UrlHint": "Vacío: usa el enlace de otro idioma, si existe.", "LangUrlLabel": "Enlace (opcional)", "LangUrlHint": "Vacío: cambia el idioma en esta misma página.", "NewTabLabel": "Abrir en una pestaña nueva", "VideoLabel": "Video", "VideoHint": "Pega el código para insertar de SharePoint, la dirección del archivo .mp4, o un enlace de YouTube o Vimeo. Vacío: usa el video de otro idioma.", "VideoError": "Este enlace no se puede reproducir en la página. En el video de SharePoint usa Compartir > Código para insertar, y pega aquí ese código.", "VideoImageLabel": "Imagen de portada (opcional)", "VideoImageHint": "Dirección de una imagen guardada en SharePoint.", "DefaultLangLabel": "Idioma al abrir la página", "AutoLang": "Según el idioma de SharePoint del usuario", "RememberLabel": "Recordar el idioma de cada usuario", "UrlError": "Enlace no válido. Usa https://, un correo o una ruta que empiece con /." };
     }
   });
 
@@ -95,9 +95,9 @@ fieldset{border:0;border-top:1px solid #dbe2e3;margin:0;padding:12px 0 8px}legen
   var LANG_NAME = { es: "Español", en: "English", pt: "Português (Brasil)" };
   var LANG_CODE = { es: "es", en: "en", pt: "pt-BR" };
   var UI = {
-    es: { play: "Reproducir video", noLink: "Este enlace estará disponible pronto.", lang: "Idioma", nav: "Principal" },
-    en: { play: "Play video", noLink: "This link will be available soon.", lang: "Language", nav: "Main" },
-    pt: { play: "Reproduzir vídeo", noLink: "Este link estará disponível em breve.", lang: "Idioma", nav: "Principal" }
+    es: { play: "Reproducir video", noLink: "Este enlace estará disponible pronto.", videoError: "No se pudo reproducir el video. Revisa que tengas acceso al archivo.", lang: "Idioma", nav: "Principal" },
+    en: { play: "Play video", noLink: "This link will be available soon.", videoError: "The video could not be played. Check that you have access to the file.", lang: "Language", nav: "Main" },
+    pt: { play: "Reproduzir vídeo", noLink: "Este link estará disponível em breve.", videoError: "Não foi possível reproduzir o vídeo. Verifique se você tem acesso ao arquivo.", lang: "Idioma", nav: "Principal" }
   };
   var CONTENT = {
     nav1: {
@@ -273,6 +273,74 @@ fieldset{border:0;border-top:1px solid #dbe2e3;margin:0;padding:12px 0 8px}legen
     return p;
   }
 
+  // skillset-ai-hub/src/webparts/skillsetAiHub/hub/video.ts
+  var FILE = /\.(mp4|m4v|webm|mov|ogv)$/i;
+  function parse(value) {
+    try {
+      const u = new URL(value, window.location.href);
+      return u.protocol === "https:" || value.charAt(0) === "/" ? u : void 0;
+    } catch (e) {
+      return void 0;
+    }
+  }
+  function readVideo(value) {
+    let v = String(value === void 0 || value === null ? "" : value).trim();
+    const code = v.match(/<iframe[^>]*\ssrc\s*=\s*["']([^"']+)["']/i);
+    if (code) v = code[1].replace(/&amp;/g, "&").trim();
+    if (!/^(https:\/\/[^/]|\/(?!\/))/i.test(v)) return void 0;
+    const u = parse(v);
+    if (!u) return void 0;
+    const host = u.hostname.toLowerCase().replace(/^(www|m)\./, "");
+    const sharePoint = v.charAt(0) === "/" || /\.sharepoint\.com$/.test(host);
+    if (host === "youtu.be" || host === "youtube.com" || host === "youtube-nocookie.com") {
+      const path = u.pathname.match(host === "youtu.be" ? /^\/([\w-]+)/ : /^\/(?:embed|shorts|live)\/([\w-]+)/);
+      const id = path ? path[1] : u.searchParams.get("v") || "";
+      return /^[\w-]{6,}$/.test(id) ? { kind: "frame", url: "https://www.youtube-nocookie.com/embed/" + id + "?autoplay=1&rel=0" } : void 0;
+    }
+    if (host === "vimeo.com" || host === "player.vimeo.com") {
+      const id = u.pathname.match(/^\/(?:video\/)?(\d+)(?:\/(\w+))?/);
+      const key = id ? id[2] || u.searchParams.get("h") || "" : "";
+      return id ? { kind: "frame", url: "https://player.vimeo.com/video/" + id[1] + "?autoplay=1" + (key ? "&h=" + encodeURIComponent(key) : "") } : void 0;
+    }
+    if (!sharePoint) return FILE.test(u.pathname) ? { kind: "file", url: u.href } : void 0;
+    if (/\/_layouts\/15\/embed\.aspx$/i.test(u.pathname)) return { kind: "frame", url: u.href };
+    if (/\/_layouts\/15\/stream\.aspx$/i.test(u.pathname)) {
+      const file = u.searchParams.get("id") || "";
+      return FILE.test(file) && file.charAt(0) === "/" ? { kind: "file", url: u.origin + file.split("/").map(encodeURIComponent).join("/") } : void 0;
+    }
+    const direct = u.pathname.replace(/^\/:v:\/r\//i, "/");
+    return FILE.test(direct) ? { kind: "file", url: u.origin + direct } : void 0;
+  }
+  function videoOf(p, lang) {
+    const own = String(p["video_" + lang + "_url"] || "").trim();
+    if (own) return readVideo(own);
+    const other = LANGS.filter((l) => String(p["video_" + l + "_url"] || "").trim() !== "")[0];
+    return other ? readVideo(p["video_" + other + "_url"]) : void 0;
+  }
+  function createPlayer(video, title, onError) {
+    const box = document.createElement("div");
+    box.className = "ph player";
+    if (video.kind === "file") {
+      const el2 = document.createElement("video");
+      el2.controls = true;
+      el2.autoplay = true;
+      el2.setAttribute("playsinline", "");
+      el2.setAttribute("aria-label", title);
+      el2.addEventListener("error", onError);
+      el2.src = video.url;
+      box.appendChild(el2);
+    } else {
+      const frame = document.createElement("iframe");
+      frame.title = title;
+      frame.setAttribute("allow", "autoplay; fullscreen; encrypted-media; picture-in-picture");
+      frame.setAttribute("allowfullscreen", "");
+      frame.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
+      frame.src = video.url;
+      box.appendChild(frame);
+    }
+    return box;
+  }
+
   // skillset-ai-hub/src/webparts/skillsetAiHub/hub/assets.ts
   var ICONS = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="brain" viewBox="0 0 24 24"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"/><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"/><path d="M12 9.3H9.4V7.6M12 14.6H8.6v2M6.8 12h2.6M12 9.3h2.6V7.6M12 14.6h3.4v2M17.200 12h-2.600"/><circle cx="9.400" cy="6.900" r=".7"/><circle cx="8.600" cy="17.300" r=".7"/><circle cx="6.100" cy="12" r=".7"/><circle cx="14.600" cy="6.900" r=".7"/><circle cx="15.400" cy="17.300" r=".7"/><circle cx="17.900" cy="12" r=".7"/></symbol>
@@ -350,6 +418,8 @@ fieldset{border:0;border-top:1px solid #dbe2e3;margin:0;padding:12px 0 8px}legen
       const on = l === lang;
       return `<a lang="${LANG_CODE[l]}" data-lang="${l}" data-edit="lang_${l}" class="${on ? "on" : ""}" aria-label="${name}"${on ? ' aria-current="true"' : ""}` + (url ? ` href="${esc(url)}" data-interception="off"` : ' role="button" tabindex="0"') + `><span>${name}</span><abbr>${l.toUpperCase()}</abbr></a>`;
     };
+    const videoUrl = linkOf(p, "video", lang);
+    const videoLink = ' data-act="video" data-edit="video"' + (videoOf(p, lang) || !videoUrl ? ' role="button" tabindex="0"' : ` href="${esc(videoUrl)}" data-interception="off" target="_blank" rel="noopener noreferrer"`);
     const cover = cleanUrl(p.video_img) || "";
     return `
 <div class="bar">
@@ -363,7 +433,7 @@ fieldset{border:0;border-top:1px solid #dbe2e3;margin:0;padding:12px 0 8px}legen
   <div class="g3">${card2("q1", "blue", "videos", "playc", "solid")}${card2("q2", "green", "cal", "cal")}${card2("q3", "violet", "users", "users", "link")}</div>
   <div class="mid">
     <section class="card vid"><h2>${t("video", "title")}</h2><p>${t("video", "text")}</p>
-      <a class="ph${cover ? " own" : ""}" aria-label="${u.play}: ${t("video", "title")}"${link("video")}><img alt="" src="${cover ? esc(cover) : PHOTO}"><span class="play">${icon("play")}</span></a></section>
+      <a class="ph${cover ? " own" : ""}" aria-label="${u.play}: ${t("video", "title")}"${videoLink}><img alt="" src="${cover ? esc(cover) : PHOTO}"><span class="play">${icon("play")}</span></a></section>
     <section class="card flu">${heading("s2", "layers")}<div class="lv">${level("l1", "green", "brain")}${level("l2", "amber", "layers")}${level("l3", "blue", "laptop")}${level("l4", "violet", "users")}</div></section>
   </div>
   ${heading("s4", "layers")}
@@ -443,6 +513,7 @@ nav a.on{background:linear-gradient(#006058,var(--teal-d));color:#fff;font-weigh
 .vid{padding:12px 18px 20px}.vid h2{font-size:26px;margin-inline-start:4px}.vid p{font-size:18px;line-height:1.28;margin:5px 4px 12px;max-width:17em}
 .ph{position:relative;display:block;border-radius:12px;overflow:hidden;aspect-ratio:438/147;background:#23333a}
 .ph img{width:100%;height:100%;display:block}
+.player{aspect-ratio:16/9;background:#000}.player video,.player iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
 .play{position:absolute;left:50.9%;top:59.9%;width:12.1%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:#6d4a3c;border:4px solid #fff;display:grid;place-items:center;transition:background .15s}
 .play svg{width:52%;height:52%;fill:#fff;stroke:#fff}
 .ph:hover .play{background:var(--teal)}
@@ -577,12 +648,27 @@ nav a.on{background:linear-gradient(#006058,var(--teal-d));color:#fff;font-weigh
       }
       const link = el2.closest("[data-act]");
       if (!link) return;
+      const video = link.getAttribute("data-act") === "video" ? videoOf(this.props, this.lang) : void 0;
+      if (video) {
+        this.play(link, video);
+        return;
+      }
       const url = link.getAttribute("href") || "";
       if (!url) this.toast(UI[this.lang].noLink);
       else if (url === "#inicio") {
         e.preventDefault();
         this.o.host.scrollIntoView({ block: "start" });
       }
+    }
+    play(cover, video) {
+      const title = String(this.props["video_" + this.lang + "_title"] || "Video");
+      const player = createPlayer(video, title, () => {
+        if (!player.parentNode) return;
+        player.parentNode.replaceChild(cover, player);
+        this.toast(UI[this.lang].videoError);
+      });
+      if (cover.parentNode) cover.parentNode.replaceChild(player, cover);
+      player.firstElementChild.focus({ preventScroll: true });
     }
     toast(message) {
       window.clearTimeout(this.toastTimer);
@@ -645,6 +731,12 @@ nav a.on{background:linear-gradient(#006058,var(--teal-d));color:#fff;font-weigh
     static validateUrl(value) {
       return cleanUrl(value) === void 0 ? strings.UrlError : "";
     }
+    /** El video acepta además el código para insertar; un enlace para compartir (/:v:/s/) no se puede insertar. */
+    static validateVideo(value) {
+      const v = String(value || "").trim();
+      if (!v || readVideo(v)) return "";
+      return cleanUrl(v) && !/\.sharepoint\.com\//i.test(v) ? "" : strings.VideoError;
+    }
     urlField(name, label, description) {
       return PropertyPaneTextField(name, {
         label,
@@ -676,7 +768,16 @@ nav a.on{background:linear-gradient(#006058,var(--teal-d));color:#fff;font-weigh
         item.fields.forEach((f2) => {
           fields.push(PropertyPaneTextField(item.id + "_" + lang + "_" + f2, { label: labels[f2], multiline: f2 === "text" }));
         });
-        if (item.link) {
+        if (item.id === "video") {
+          fields.push(PropertyPaneTextField("video_" + lang + "_url", {
+            label: strings.VideoLabel + " (" + LANG_NAME[lang] + ")",
+            description: strings.VideoHint,
+            placeholder: "https://",
+            multiline: true,
+            onGetErrorMessage: _SkillsetAiHubWebPart.validateVideo,
+            deferredValidationTime: 400
+          }));
+        } else if (item.link) {
           fields.push(this.urlField(item.id + "_" + lang + "_url", strings.UrlLabel + " (" + LANG_NAME[lang] + ")", strings.UrlHint));
           fields.push(PropertyPaneCheckbox(item.id + "_tab", { text: strings.NewTabLabel }));
         }

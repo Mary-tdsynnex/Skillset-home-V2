@@ -11,7 +11,8 @@ SharePoint Framework **1.21.1** · Node.js **22** (la misma base que `cis-suppor
 |---|---|
 | Español / English / Português | Cambia todos los textos sin recargar (comparte el idioma con la Biblioteca, el Home y el Centro de soporte) |
 | Inicio | Sube al comienzo del Hub |
-| Los otros 17 botones y tarjetas | Abren el enlace que pongas en el panel, uno por idioma |
+| Video de bienvenida | Se reproduce dentro de la tarjeta, sin salir de la página |
+| Los otros 16 botones y tarjetas | Abren el enlace que pongas en el panel, uno por idioma |
 
 Si un enlace está vacío, el botón no navega y muestra «Este enlace estará disponible pronto.»
 
@@ -49,10 +50,19 @@ Si aparece «Deployment failed», el sitio aún tiene bloqueado *Add and Customi
 En la página: **Editar** > haz clic en cualquier botón, tarjeta o título del Hub. Se abre el panel con ese elemento.
 
 - **¿Qué quieres editar?:** elemento e idioma.
-- **Elemento:** título, descripción, texto del botón, **enlace del botón** y si se abre en una pestaña nueva. En el video, también la imagen de portada.
+- **Elemento:** título, descripción, texto del botón, **enlace del botón** y si se abre en una pestaña nueva. En el video, ver el punto siguiente.
 - **General:** idioma al abrir la página y recordar el idioma de cada usuario.
 
 Se aceptan enlaces `https://`, correos y rutas del sitio que empiecen con `/`. Al terminar, **Publicar**.
+
+### Poner el video
+
+1. Sube el video (`.mp4`) a una biblioteca de documentos del mismo sitio, con permiso de lectura para tu audiencia.
+2. Ábrelo y elige **Compartir > Código para insertar**; copia el código.
+3. En la página: **Editar** > clic en el video > pega el código en **Video** > **Publicar**.
+
+También sirve la dirección que muestra el navegador al abrir el video, la dirección directa del `.mp4` y los enlaces de YouTube o Vimeo.
+Un enlace para compartir normal (`/:v:/s/...`) no se puede insertar; el panel lo avisa.
 
 ## 5. Editar con código (`src/webparts/skillsetAiHub/hub/`)
 
@@ -62,9 +72,10 @@ Se aceptan enlaces `https://`, correos y rutas del sitio que empiecen con `/`. A
 | `styles.ts` | Colores y diseño |
 | `template.ts` | Estructura |
 | `HubApp.ts` | Funcionalidad de los botones y del idioma |
+| `video.ts` | Tipos de video aceptados y reproductor |
 | `assets.ts` | Íconos, banner, rueda y foto del video |
 
-Tras un cambio de código: sube la versión en `config/package-solution.json` (por ejemplo `1.0.2.0`), compila y reemplaza el `.sppkg`.
+Tras un cambio de código: sube la versión en `config/package-solution.json` (por ejemplo `1.0.3.0`), compila y reemplaza el `.sppkg`.
 
 ## Notas
 
