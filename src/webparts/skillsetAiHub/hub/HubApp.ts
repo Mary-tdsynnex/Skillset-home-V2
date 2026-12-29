@@ -81,7 +81,7 @@ export class HubApp {
     this.lang = lang;
     try {
       if (this.o.remember) window.localStorage.setItem(LANG_KEY, LANG_CODE[lang]);
-    } catch (e) { /* almacenamiento bloqueado */ }
+   } catch { /* almacenamiento bloqueado */ }
     this.render(this.props, this.editing);
     const again: HTMLElement | null = this.hub.querySelector('[data-lang="' + lang + '"]');
     if (again) again.focus({ preventScroll: true });
