@@ -73,7 +73,7 @@ export class HubApp {
     try {
       lang = fromCode(new URLSearchParams(window.location.search).get("lang") || "");
       if (!lang && this.o.remember) lang = fromCode(window.localStorage.getItem(LANG_KEY) || "");
-    } catch (e) { /* almacenamiento bloqueado */ }
+    } catch () { /* almacenamiento bloqueado */ }
     return lang || fromCode(this.o.defaultLang) || "es";
   }
 
