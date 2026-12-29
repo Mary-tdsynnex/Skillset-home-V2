@@ -1,0 +1,11 @@
+node_modules
+lib
+lib-amd
+lib-commonjs
+lib-esm
+release
+solution
+temp
+dist
+*.sppkg
+.heft
