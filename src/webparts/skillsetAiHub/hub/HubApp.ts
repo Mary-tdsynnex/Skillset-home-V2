@@ -73,7 +73,7 @@ export class HubApp {
     try {
       lang = fromCode(new URLSearchParams(window.location.search).get("lang") || "");
       if (!lang && this.o.remember) lang = fromCode(window.localStorage.getItem(LANG_KEY) || "");
-    } catch () { /* almacenamiento bloqueado */ }
+    } catch { /* almacenamiento bloqueado */ }
     return lang || fromCode(this.o.defaultLang) || "es";
   }
 
@@ -81,7 +81,7 @@ export class HubApp {
     this.lang = lang;
     try {
       if (this.o.remember) window.localStorage.setItem(LANG_KEY, LANG_CODE[lang]);
-   } catch { /* almacenamiento bloqueado */ }
+    } catch { /* almacenamiento bloqueado */ }
     this.render(this.props, this.editing);
     const again: HTMLElement | null = this.hub.querySelector('[data-lang="' + lang + '"]');
     if (again) again.focus({ preventScroll: true });
