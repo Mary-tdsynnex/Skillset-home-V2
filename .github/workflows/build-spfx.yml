@@ -38,6 +38,6 @@ jobs:
       - name: Upload .sppkg
         uses: actions/upload-artifact@v4
         with:
-          name: Skillset-home-V2-sppkg
+          name: skillset-ai-hub-sppkg
           path: ${{ steps.find.outputs.dir }}/sharepoint/solution/*.sppkg
           if-no-files-found: error
